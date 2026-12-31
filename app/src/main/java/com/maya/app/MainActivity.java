@@ -3,8 +3,12 @@ package com.maya.app;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -46,11 +50,11 @@ public class MainActivity extends Activity {
         island.setBackground(pill);
         island.setElevation(14*dens);
 
-        TextView fly1 = new TextView(this);
-        fly1.setText("\uD83E\uDD8B");
-        fly1.setTextSize(18);
-        fly1.setPadding(0, 0, (int)(8*dens), 0);
-        island.addView(fly1);
+        ButterflyView fly1 = new ButterflyView(this, "#FFC1E3", "#C77DFF");
+        LinearLayout.LayoutParams f1 = new LinearLayout.LayoutParams(
+                (int)(28*dens), (int)(24*dens));
+        f1.rightMargin = (int)(8*dens);
+        island.addView(fly1, f1);
 
         LinearLayout waves = new LinearLayout(this);
         waves.setGravity(Gravity.CENTER_VERTICAL);
@@ -88,16 +92,16 @@ public class MainActivity extends Activity {
         ribbon.setTextSize(20);
         island.addView(ribbon);
 
-        TextView fly2 = new TextView(this);
-        fly2.setText("\uD83E\uDD8B");
-        fly2.setTextSize(18);
-        fly2.setPadding((int)(8*dens), 0, 0, 0);
-        island.addView(fly2);
+        ButterflyView fly2 = new ButterflyView(this, "#FFB3DC", "#7AD7FF");
+        LinearLayout.LayoutParams f2 = new LinearLayout.LayoutParams(
+                (int)(28*dens), (int)(24*dens));
+        f2.leftMargin = (int)(8*dens);
+        island.addView(fly2, f2);
 
-        TextView[] flies = {fly1, fly2};
-        for (TextView f : flies) {
-            ObjectAnimator flap = ObjectAnimator.ofFloat(f, "rotationY", 0f, 65f);
-            flap.setDuration(350);
+        View[] flies = {fly1, fly2};
+        for (View f : flies) {
+            ObjectAnimator flap = ObjectAnimator.ofFloat(f, "scaleX", 1f, 0.4f);
+            flap.setDuration(320);
             flap.setRepeatCount(ValueAnimator.INFINITE);
             flap.setRepeatMode(ValueAnimator.REVERSE);
             flap.start();
@@ -123,7 +127,6 @@ public class MainActivity extends Activity {
         ip.topMargin = (int)(2*dens);
         root.addView(island, ip);
 
-        // ---- Designed name under the island ----
         LinearLayout nameBox = new LinearLayout(this);
         nameBox.setOrientation(LinearLayout.VERTICAL);
         nameBox.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -206,5 +209,52 @@ public class MainActivity extends Activity {
         root.addView(nameBox, np);
 
         setContentView(root);
+    }
+}
+
+class ButterflyView extends View {
+    private final Paint wing = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int c1;
+    private final int c2;
+
+    ButterflyView(Context ctx, String a, String b) {
+        super(ctx);
+        c1 = Color.parseColor(a);
+        c2 = Color.parseColor(b);
+        setLayerType(LAYER_TYPE_SOFTWARE, null);
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setColor(Color.WHITE);
+        edge.setStrokeWidth(1.2f);
+        body.setColor(Color.WHITE);
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+        float w = getWidth();
+        float h = getHeight();
+        float cx = w / 2f;
+        wing.setShader(new LinearGradient(0, 0, w, h, c1, c2, Shader.TileMode.CLAMP));
+        wing.setShadowLayer(w * 0.25f, 0, 0, c2);
+
+        RectF ul = new RectF(cx - w * 0.48f, h * 0.04f, cx - w * 0.02f, h * 0.58f);
+        RectF ur = new RectF(cx + w * 0.02f, h * 0.04f, cx + w * 0.48f, h * 0.58f);
+        RectF ll = new RectF(cx - w * 0.38f, h * 0.48f, cx - w * 0.03f, h * 0.96f);
+        RectF lr = new RectF(cx + w * 0.03f, h * 0.48f, cx + w * 0.38f, h * 0.96f);
+
+        c.drawOval(ul, wing);
+        c.drawOval(ur, wing);
+        c.drawOval(ll, wing);
+        c.drawOval(lr, wing);
+        c.drawOval(ul, edge);
+        c.drawOval(ur, edge);
+        c.drawOval(ll, edge);
+        c.drawOval(lr, edge);
+
+        c.drawRoundRect(new RectF(cx - w * 0.04f, h * 0.2f, cx + w * 0.04f, h * 0.9f),
+                w * 0.04f, w * 0.04f, body);
+        c.drawLine(cx, h * 0.22f, cx - w * 0.14f, h * 0.02f, edge);
+        c.drawLine(cx, h * 0.22f, cx + w * 0.14f, h * 0.02f, edge);
     }
 }
