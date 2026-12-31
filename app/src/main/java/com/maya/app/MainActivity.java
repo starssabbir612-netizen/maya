@@ -4,15 +4,15 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffXfermode;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class MainActivity extends Activity {
     @Override
@@ -29,65 +29,65 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
-        FrameLayout box = new FrameLayout(this);
-        Paint screenPaint = new Paint();
-        screenPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
-        box.setLayerType(View.LAYER_TYPE_HARDWARE, screenPaint);
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(
-                (int)(380*dens),
-                FrameLayout.LayoutParams.WRAP_CONTENT);
-        bp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        bp.topMargin = 0;
-        root.addView(box, bp);
+        LinearLayout island = new LinearLayout(this);
+        island.setOrientation(LinearLayout.HORIZONTAL);
+        island.setGravity(Gravity.CENTER_VERTICAL);
+        island.setPadding((int)(18*dens), (int)(8*dens), (int)(18*dens), (int)(8*dens));
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(Color.parseColor("#F2120A14"));
+        pill.setCornerRadius(40*dens);
+        pill.setStroke((int)(3*dens), Color.parseColor("#FF4DA6"));
+        island.setBackground(pill);
+        island.setElevation(12*dens);
 
-        final ImageView island = new ImageView(this);
-        island.setImageResource(R.drawable.island_open);
-        island.setAdjustViewBounds(true);
-        island.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        box.addView(island, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout waves = new LinearLayout(this);
+        waves.setGravity(Gravity.CENTER_VERTICAL);
+        int[] hs = {10, 22, 14, 28, 16, 24, 12};
+        for (int i = 0; i < hs.length; i++) {
+            View bar = new View(this);
+            bar.setBackgroundColor(Color.parseColor("#FF4DA6"));
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams((int)(4*dens), (int)(hs[i]*dens));
+            bl.setMargins((int)(2*dens), 0, (int)(2*dens), 0);
+            waves.addView(bar, bl);
+            ObjectAnimator a = ObjectAnimator.ofFloat(bar, "scaleY", 0.3f, 1.2f);
+            a.setDuration(300 + i * 70);
+            a.setRepeatCount(ValueAnimator.INFINITE);
+            a.setRepeatMode(ValueAnimator.REVERSE);
+            a.start();
+        }
+        island.addView(waves);
 
-        View leftWave = new View(this);
-        leftWave.setBackgroundColor(Color.parseColor("#FF4DA6"));
-        FrameLayout.LayoutParams lw = new FrameLayout.LayoutParams((int)(50*dens), (int)(22*dens));
-        lw.gravity = Gravity.TOP | Gravity.LEFT;
-        lw.leftMargin = (int)(70*dens);
-        lw.topMargin = (int)(60*dens);
-        box.addView(leftWave, lw);
-        ObjectAnimator la = ObjectAnimator.ofFloat(leftWave, "scaleY", 0.3f, 1.4f);
-        la.setDuration(400);
-        la.setRepeatCount(ValueAnimator.INFINITE);
-        la.setRepeatMode(ValueAnimator.REVERSE);
-        la.start();
+        final TextView eyes = new TextView(this);
+        eyes.setText("\u25D5  \u25D5");
+        eyes.setTextSize(20);
+        eyes.setTextColor(Color.WHITE);
+        eyes.setPadding((int)(16*dens), 0, (int)(16*dens), 0);
+        island.addView(eyes);
 
-        View rightWave = new View(this);
-        rightWave.setBackgroundColor(Color.parseColor("#FF4DA6"));
-        FrameLayout.LayoutParams rw = new FrameLayout.LayoutParams((int)(50*dens), (int)(22*dens));
-        rw.gravity = Gravity.TOP | Gravity.RIGHT;
-        rw.rightMargin = (int)(70*dens);
-        rw.topMargin = (int)(60*dens);
-        box.addView(rightWave, rw);
-        ObjectAnimator ra = ObjectAnimator.ofFloat(rightWave, "scaleY", 1.4f, 0.3f);
-        ra.setDuration(400);
-        ra.setRepeatCount(ValueAnimator.INFINITE);
-        ra.setRepeatMode(ValueAnimator.REVERSE);
-        ra.start();
+        TextView ribbon = new TextView(this);
+        ribbon.setText("\uD83C\uDF80");
+        ribbon.setTextSize(24);
+        island.addView(ribbon);
 
         final Handler h = new Handler();
         final Runnable[] blink = new Runnable[1];
         blink[0] = new Runnable() {
             public void run() {
-                island.setImageResource(R.drawable.island_closed);
+                eyes.setScaleY(0.1f);
                 h.postDelayed(new Runnable() {
-                    public void run() {
-                        island.setImageResource(R.drawable.island_open);
-                    }
+                    public void run() { eyes.setScaleY(1f); }
                 }, 150);
                 h.postDelayed(blink[0], 3000);
             }
         };
         h.postDelayed(blink[0], 3000);
+
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        ip.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        ip.topMargin = (int)(24*dens);
+        root.addView(island, ip);
 
         setContentView(root);
     }
