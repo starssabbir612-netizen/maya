@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         TextView name = new TextView(this);
-        name.setText(Maya);
+        name.setText("Maya");
         name.setTextSize(36);
         name.setTextColor(Color.WHITE);
         name.setTypeface(Typeface.DEFAULT_BOLD);
