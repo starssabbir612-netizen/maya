@@ -1,4 +1,4 @@
-package com.maya.app;package com.maya.app;
+package com.maya.app;
 
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
