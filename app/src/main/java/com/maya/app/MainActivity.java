@@ -1,76 +1,94 @@
-// Paste this INSIDE the MainActivity class, as a nested class.
-// Needed imports at the top of MainActivity.java:
-// import android.content.Context;
-// import android.graphics.*;
-// import android.view.View;
-// import android.view.ViewGroup;
-// import android.widget.FrameLayout;
+package com.maya.app;
 
-static class IslandView extends View {
-    float d = getResources().getDisplayMetrics().density;
-    Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint eye = new Paint(Paint.ANTI_ALIAS_FLAG);
-    Paint pupil = new Paint(Paint.ANTI_ALIAS_FLAG);
-    float t = 0f;
-    boolean active = true;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-    IslandView(Context c) {
-        super(c);
-        setLayerType(LAYER_TYPE_SOFTWARE, null);
-        bg.setColor(Color.parseColor("#14080F"));
-        glow.setStyle(Paint.Style.STROKE);
-        glow.setStrokeWidth(5 * d);
-        glow.setColor(Color.parseColor("#FF4FA3"));
-        glow.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
-        line.setStyle(Paint.Style.STROKE);
-        line.setStrokeWidth(2.5f * d);
-        line.setColor(Color.parseColor("#FF8AC8"));
-        bar.setColor(Color.parseColor("#FF6FB5"));
-        bar.setStrokeCap(Paint.Cap.ROUND);
-        bar.setStrokeWidth(4 * d);
-        text.setTextSize(16 * d);
-        text.setTextAlign(Paint.Align.CENTER);
-        eye.setColor(Color.WHITE);
-        pupil.setColor(Color.BLACK);
-    }
-
+public class MainActivity extends Activity {
     @Override
-    protected void onMeasure(int w, int h) {
-        setMeasuredDimension(MeasureSpec.getSize(w), (int) (56 * d));
-    }
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-    @Override
-    protected void onDraw(Canvas c) {
-        float pad = 10 * d;
-        RectF r = new RectF(pad, pad, getWidth() - pad, getHeight() - pad);
-        float rad = r.height() / 2;
-        c.drawRoundRect(r, rad, rad, bg);
-        c.drawRoundRect(r, rad, rad, glow);
-        c.drawRoundRect(r, rad, rad, line);
+        FrameLayout root = new FrameLayout(this);
+        float dens = getResources().getDisplayMetrics().density;
 
-        float cy = r.centerY();
-        for (int i = 0; i < 9; i++) {
-            float x = r.left + 22 * d + i * 9 * d;
-            float hgt = active ? (6 + 14 * Math.abs((float) Math.sin(t + i * 0.7f))) * d : 5 * d;
-            c.drawLine(x, cy - hgt / 2, x, cy + hgt / 2, bar);
+        ImageView bg = new ImageView(this);
+        bg.setImageResource(R.drawable.maya_bg);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(bg, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout island = new LinearLayout(this);
+        island.setOrientation(LinearLayout.HORIZONTAL);
+        island.setGravity(Gravity.CENTER_VERTICAL);
+        island.setPadding((int)(18*dens), (int)(8*dens), (int)(18*dens), (int)(8*dens));
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(Color.parseColor("#F2120A14"));
+        pill.setCornerRadius(40*dens);
+        pill.setStroke((int)(3*dens), Color.parseColor("#FF4DA6"));
+        island.setBackground(pill);
+        island.setElevation(12*dens);
+
+        LinearLayout waves = new LinearLayout(this);
+        waves.setGravity(Gravity.CENTER_VERTICAL);
+        int[] hs = {10, 22, 14, 28, 16, 24, 12};
+        for (int i = 0; i < hs.length; i++) {
+            View bar = new View(this);
+            bar.setBackgroundColor(Color.parseColor("#FF4DA6"));
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams((int)(4*dens), (int)(hs[i]*dens));
+            bl.setMargins((int)(2*dens), 0, (int)(2*dens), 0);
+            waves.addView(bar, bl);
+            ObjectAnimator a = ObjectAnimator.ofFloat(bar, "scaleY", 0.3f, 1.2f);
+            a.setDuration(300 + i * 70);
+            a.setRepeatCount(ValueAnimator.INFINITE);
+            a.setRepeatMode(ValueAnimator.REVERSE);
+            a.start();
         }
+        island.addView(waves);
 
-        float ex = r.centerX();
-        float blink = (active && (t % 6f) > 5.8f) ? 0.2f : 1f;
-        float[] dxs = {-12 * d, 12 * d};
-        for (float dx : dxs) {
-            c.drawOval(new RectF(ex + dx - 7 * d, cy - 8 * d * blink, ex + dx + 7 * d, cy + 8 * d * blink), eye);
-            c.drawCircle(ex + dx + 2 * d, cy, 3 * d * blink, pupil);
-        }
+        final TextView eyes = new TextView(this);
+        eyes.setText("\u25D5  \u25D5");
+        eyes.setTextSize(20);
+        eyes.setTextColor(Color.WHITE);
+        eyes.setPadding((int)(16*dens), 0, (int)(16*dens), 0);
+        island.addView(eyes);
 
-        c.drawText("\uD83C\uDF80", r.right - 34 * d, cy + 6 * d, text);
-        c.drawText("\uD83E\uDD8B", r.right - 66 * d, cy + 6 * d, text);
+        TextView ribbon = new TextView(this);
+        ribbon.setText("\uD83C\uDF80");
+        ribbon.setTextSize(24);
+        island.addView(ribbon);
 
-        t += 0.15f;
-        postInvalidateOnAnimation();
+        final Handler h = new Handler();
+        final Runnable[] blink = new Runnable[1];
+        blink[0] = new Runnable() {
+            public void run() {
+                eyes.setScaleY(0.1f);
+                h.postDelayed(new Runnable() {
+                    public void run() { eyes.setScaleY(1f); }
+                }, 150);
+                h.postDelayed(blink[0], 3000);
+            }
+        };
+        h.postDelayed(blink[0], 3000);
+
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        ip.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        ip.topMargin = (int)(24*dens);
+        root.addView(island, ip);
+
+        setContentView(root);
     }
 }
