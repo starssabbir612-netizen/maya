@@ -24,6 +24,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+
 public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,30 +59,35 @@ public class MainActivity extends Activity {
 
         ButterflyView fly1 = new ButterflyView(this, "#FFC1E3", "#C77DFF");
         LinearLayout.LayoutParams f1 = new LinearLayout.LayoutParams(
-                (int)(28*dens), (int)(24*dens));
+                (int)(34*dens), (int)(28*dens));
         f1.rightMargin = (int)(8*dens);
         island.addView(fly1, f1);
 
+        // Thin sound lines: they move only while talking
+        final ArrayList<ObjectAnimator> waveAnims = new ArrayList<ObjectAnimator>();
+
         LinearLayout waves = new LinearLayout(this);
         waves.setGravity(Gravity.CENTER_VERTICAL);
-        int[] hs = {8, 18, 12, 24, 14, 20, 10};
+        int[] hs = {6, 10, 16, 22, 14, 24, 12, 20, 9, 16, 11, 7};
         for (int i = 0; i < hs.length; i++) {
             View bar = new View(this);
             GradientDrawable round = new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{Color.parseColor("#FFC1E3"),
                               Color.parseColor("#FF3D9A")});
-            round.setCornerRadius(4*dens);
+            round.setCornerRadius(2*dens);
             bar.setBackground(round);
+            int bw = Math.max(2, (int)(1.5f*dens));
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
-                    (int)(3*dens), (int)(hs[i]*dens));
-            bl.setMargins((int)(2*dens), 0, (int)(2*dens), 0);
+                    bw, (int)(hs[i]*dens));
+            bl.setMargins((int)(1.5f*dens), 0, (int)(1.5f*dens), 0);
             waves.addView(bar, bl);
-            ObjectAnimator a = ObjectAnimator.ofFloat(bar, "scaleY", 0.3f, 1.2f);
-            a.setDuration(300 + i * 70);
+            bar.setScaleY(0.2f);
+            ObjectAnimator a = ObjectAnimator.ofFloat(bar, "scaleY", 0.2f, 1.2f);
+            a.setDuration(220 + i * 40);
             a.setRepeatCount(ValueAnimator.INFINITE);
             a.setRepeatMode(ValueAnimator.REVERSE);
-            a.start();
+            waveAnims.add(a);
         }
         island.addView(waves);
 
@@ -99,13 +106,13 @@ public class MainActivity extends Activity {
 
         ButterflyView fly2 = new ButterflyView(this, "#FFB3DC", "#7AD7FF");
         LinearLayout.LayoutParams f2 = new LinearLayout.LayoutParams(
-                (int)(28*dens), (int)(24*dens));
+                (int)(34*dens), (int)(28*dens));
         f2.leftMargin = (int)(8*dens);
         island.addView(fly2, f2);
 
         View[] flies = {fly1, fly2};
         for (View f : flies) {
-            ObjectAnimator flap = ObjectAnimator.ofFloat(f, "scaleX", 1f, 0.4f);
+            ObjectAnimator flap = ObjectAnimator.ofFloat(f, "scaleX", 1f, 0.7f);
             flap.setDuration(320);
             flap.setRepeatCount(ValueAnimator.INFINITE);
             flap.setRepeatMode(ValueAnimator.REVERSE);
@@ -221,19 +228,19 @@ public class MainActivity extends Activity {
         chatBar.setPadding((int)(16*dens), (int)(4*dens), (int)(8*dens), (int)(4*dens));
         GradientDrawable barBg = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.parseColor("#F23A0D2A"),
-                          Color.parseColor("#F2120A14"),
-                          Color.parseColor("#F23A0D2A")});
+                new int[]{Color.parseColor("#F20D1B3A"),
+                          Color.parseColor("#F2100A24"),
+                          Color.parseColor("#F20D1B3A")});
         barBg.setCornerRadius(40*dens);
-        barBg.setStroke((int)(2*dens), Color.parseColor("#FF6FC0"));
+        barBg.setStroke((int)(2*dens), Color.parseColor("#6FB5FF"));
         chatBar.setBackground(barBg);
         chatBar.setElevation(14*dens);
         chatBar.setVisibility(View.GONE);
 
         EditText input = new EditText(this);
         input.setHint("Maya, say something...");
-        input.setHintTextColor(Color.parseColor("#B0FFB3DC"));
-        input.setTextColor(Color.parseColor("#FFD9EE"));
+        input.setHintTextColor(Color.parseColor("#B0BFDFFF"));
+        input.setTextColor(Color.parseColor("#E6F1FF"));
         input.setTextSize(16);
         input.setBackground(null);
         input.setSingleLine(true);
@@ -244,7 +251,7 @@ public class MainActivity extends Activity {
         TextView sendBtn = new TextView(this);
         sendBtn.setText("\u27A4");
         sendBtn.setTextSize(22);
-        sendBtn.setTextColor(Color.parseColor("#FFB3DC"));
+        sendBtn.setTextColor(Color.parseColor("#7AD7FF"));
         sendBtn.setGravity(Gravity.CENTER);
         chatBar.addView(sendBtn, new LinearLayout.LayoutParams(
                 (int)(44*dens), (int)(44*dens)));
@@ -253,77 +260,84 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT);
         cp.gravity = Gravity.BOTTOM;
-        cp.setMargins((int)(14*dens), 0, (int)(14*dens), (int)(120*dens));
+        cp.setMargins((int)(14*dens), 0, (int)(14*dens), (int)(110*dens));
         root.addView(chatBar, cp);
 
-        // ===== Bottom row: camera | big round mic | chat =====
+        // ===== Bottom row: camera | round mic | chat =====
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
 
         TextView camBtn = new TextView(this);
         camBtn.setText("\uD83D\uDCF7");
-        camBtn.setTextSize(22);
+        camBtn.setTextSize(20);
         camBtn.setGravity(Gravity.CENTER);
         camBtn.setBackground(sideCircle(dens));
         camBtn.setElevation(8*dens);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                (int)(54*dens), (int)(54*dens));
-        clp.rightMargin = (int)(28*dens);
+                (int)(48*dens), (int)(48*dens));
+        clp.rightMargin = (int)(26*dens);
         row.addView(camBtn, clp);
 
-        // Big mic: round, with moving bars inside
-        LinearLayout micBtn = new LinearLayout(this);
+        // Round blue mic with thin lines inside
+        final LinearLayout micBtn = new LinearLayout(this);
         micBtn.setOrientation(LinearLayout.HORIZONTAL);
         micBtn.setGravity(Gravity.CENTER);
         GradientDrawable micBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.parseColor("#FFC1E3"),
-                          Color.parseColor("#FF3D9A")});
+                new int[]{Color.parseColor("#7AD7FF"),
+                          Color.parseColor("#3D6BFF")});
         micBg.setShape(GradientDrawable.OVAL);
-        micBg.setStroke((int)(3*dens), Color.WHITE);
+        micBg.setStroke((int)(2*dens), Color.WHITE);
         micBtn.setBackground(micBg);
         micBtn.setElevation(12*dens);
-        int[] mh = {14, 26, 38, 26, 14};
+        int[] mh = {8, 14, 22, 30, 22, 14, 8};
         for (int i = 0; i < mh.length; i++) {
             View mb = new View(this);
             GradientDrawable r = new GradientDrawable();
             r.setColor(Color.WHITE);
-            r.setCornerRadius(4*dens);
+            r.setCornerRadius(2*dens);
             mb.setBackground(r);
+            int mw = Math.max(2, (int)(2*dens));
             LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(
-                    (int)(5*dens), (int)(mh[i]*dens));
-            ml.setMargins((int)(3*dens), 0, (int)(3*dens), 0);
+                    mw, (int)(mh[i]*dens));
+            ml.setMargins((int)(1.5f*dens), 0, (int)(1.5f*dens), 0);
             micBtn.addView(mb, ml);
-            ObjectAnimator ma = ObjectAnimator.ofFloat(mb, "scaleY", 0.3f, 1.1f);
-            ma.setDuration(350 + i * 90);
+            mb.setScaleY(0.25f);
+            ObjectAnimator ma = ObjectAnimator.ofFloat(mb, "scaleY", 0.25f, 1.1f);
+            ma.setDuration(240 + i * 50);
             ma.setRepeatCount(ValueAnimator.INFINITE);
             ma.setRepeatMode(ValueAnimator.REVERSE);
-            ma.start();
+            waveAnims.add(ma);
         }
         row.addView(micBtn, new LinearLayout.LayoutParams(
-                (int)(84*dens), (int)(84*dens)));
+                (int)(64*dens), (int)(64*dens)));
 
-        ObjectAnimator micPulseX = ObjectAnimator.ofFloat(micBtn, "scaleX", 1f, 1.08f);
-        micPulseX.setDuration(1000);
-        micPulseX.setRepeatCount(ValueAnimator.INFINITE);
-        micPulseX.setRepeatMode(ValueAnimator.REVERSE);
-        micPulseX.start();
-        ObjectAnimator micPulseY = ObjectAnimator.ofFloat(micBtn, "scaleY", 1f, 1.08f);
-        micPulseY.setDuration(1000);
-        micPulseY.setRepeatCount(ValueAnimator.INFINITE);
-        micPulseY.setRepeatMode(ValueAnimator.REVERSE);
-        micPulseY.start();
+        // Tap mic: lines start moving (talking). Tap again: they stop.
+        final boolean[] talking = new boolean[]{false};
+        micBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                talking[0] = !talking[0];
+                for (ObjectAnimator an : waveAnims) {
+                    if (talking[0]) {
+                        an.start();
+                    } else {
+                        an.cancel();
+                        ((View) an.getTarget()).setScaleY(0.25f);
+                    }
+                }
+            }
+        });
 
         TextView chatBtn = new TextView(this);
         chatBtn.setText("\uD83D\uDCAC");
-        chatBtn.setTextSize(22);
+        chatBtn.setTextSize(20);
         chatBtn.setGravity(Gravity.CENTER);
         chatBtn.setBackground(sideCircle(dens));
         chatBtn.setElevation(8*dens);
         LinearLayout.LayoutParams chlp = new LinearLayout.LayoutParams(
-                (int)(54*dens), (int)(54*dens));
-        chlp.leftMargin = (int)(28*dens);
+                (int)(48*dens), (int)(48*dens));
+        chlp.leftMargin = (int)(26*dens);
         row.addView(chatBtn, chlp);
 
         chatBtn.setOnClickListener(new View.OnClickListener() {
@@ -349,8 +363,8 @@ public class MainActivity extends Activity {
     private GradientDrawable sideCircle(float dens) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        g.setColor(Color.parseColor("#F23A0D2A"));
-        g.setStroke((int)(2*dens), Color.parseColor("#FF6FC0"));
+        g.setColor(Color.parseColor("#E6EAF4FF"));
+        g.setStroke((int)(2*dens), Color.parseColor("#5B8CFF"));
         return g;
     }
 }
