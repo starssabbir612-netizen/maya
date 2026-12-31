@@ -14,8 +14,11 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -25,6 +28,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         FrameLayout root = new FrameLayout(this);
         float dens = getResources().getDisplayMetrics().density;
@@ -207,6 +211,82 @@ public class MainActivity extends Activity {
         np.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         np.topMargin = (int)(50*dens);
         root.addView(nameBox, np);
+
+        // ===== Chat bar at the bottom =====
+        LinearLayout chatBar = new LinearLayout(this);
+        chatBar.setOrientation(LinearLayout.HORIZONTAL);
+        chatBar.setGravity(Gravity.CENTER_VERTICAL);
+        chatBar.setPadding((int)(14*dens), (int)(6*dens), (int)(8*dens), (int)(6*dens));
+        GradientDrawable barBg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.parseColor("#F23A0D2A"),
+                          Color.parseColor("#F2120A14"),
+                          Color.parseColor("#F23A0D2A")});
+        barBg.setCornerRadius(40*dens);
+        barBg.setStroke((int)(2*dens), Color.parseColor("#FF6FC0"));
+        chatBar.setBackground(barBg);
+        chatBar.setElevation(14*dens);
+
+        EditText input = new EditText(this);
+        input.setHint("Maya, say something...");
+        input.setHintTextColor(Color.parseColor("#B0FFB3DC"));
+        input.setTextColor(Color.parseColor("#FFD9EE"));
+        input.setTextSize(16);
+        input.setBackground(null);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        chatBar.addView(input, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView camBtn = new TextView(this);
+        camBtn.setText("\uD83D\uDCF7");
+        camBtn.setTextSize(20);
+        camBtn.setGravity(Gravity.CENTER);
+        chatBar.addView(camBtn, new LinearLayout.LayoutParams(
+                (int)(40*dens), (int)(40*dens)));
+
+        TextView dotsBtn = new TextView(this);
+        dotsBtn.setText("\u22EE");
+        dotsBtn.setTextSize(22);
+        dotsBtn.setTextColor(Color.parseColor("#FFB3DC"));
+        dotsBtn.setGravity(Gravity.CENTER);
+        chatBar.addView(dotsBtn, new LinearLayout.LayoutParams(
+                (int)(34*dens), (int)(40*dens)));
+
+        final TextView micBtn = new TextView(this);
+        micBtn.setText("\uD83C\uDFA4");
+        micBtn.setTextSize(22);
+        micBtn.setGravity(Gravity.CENTER);
+        GradientDrawable micBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#FFC1E3"),
+                          Color.parseColor("#FF3D9A")});
+        micBg.setShape(GradientDrawable.OVAL);
+        micBg.setStroke((int)(2*dens), Color.WHITE);
+        micBtn.setBackground(micBg);
+        micBtn.setElevation(10*dens);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                (int)(46*dens), (int)(46*dens));
+        mlp.leftMargin = (int)(4*dens);
+        chatBar.addView(micBtn, mlp);
+
+        ObjectAnimator micPulseX = ObjectAnimator.ofFloat(micBtn, "scaleX", 1f, 1.12f);
+        micPulseX.setDuration(900);
+        micPulseX.setRepeatCount(ValueAnimator.INFINITE);
+        micPulseX.setRepeatMode(ValueAnimator.REVERSE);
+        micPulseX.start();
+        ObjectAnimator micPulseY = ObjectAnimator.ofFloat(micBtn, "scaleY", 1f, 1.12f);
+        micPulseY.setDuration(900);
+        micPulseY.setRepeatCount(ValueAnimator.INFINITE);
+        micPulseY.setRepeatMode(ValueAnimator.REVERSE);
+        micPulseY.start();
+
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        cp.gravity = Gravity.BOTTOM;
+        cp.setMargins((int)(12*dens), 0, (int)(12*dens), (int)(14*dens));
+        root.addView(chatBar, cp);
 
         setContentView(root);
     }
