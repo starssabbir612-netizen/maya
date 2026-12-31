@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -268,10 +269,7 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
 
-        TextView camBtn = new TextView(this);
-        camBtn.setText("\uD83D\uDCF7");
-        camBtn.setTextSize(20);
-        camBtn.setGravity(Gravity.CENTER);
+        CameraIconView camBtn = new CameraIconView(this);
         camBtn.setBackground(sideCircle(dens));
         camBtn.setElevation(8*dens);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
@@ -329,10 +327,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        TextView chatBtn = new TextView(this);
-        chatBtn.setText("\uD83D\uDCAC");
-        chatBtn.setTextSize(20);
-        chatBtn.setGravity(Gravity.CENTER);
+        ChatIconView chatBtn = new ChatIconView(this);
         chatBtn.setBackground(sideCircle(dens));
         chatBtn.setElevation(8*dens);
         LinearLayout.LayoutParams chlp = new LinearLayout.LayoutParams(
@@ -366,6 +361,60 @@ public class MainActivity extends Activity {
         g.setColor(Color.parseColor("#E6EAF4FF"));
         g.setStroke((int)(2*dens), Color.parseColor("#5B8CFF"));
         return g;
+    }
+}
+
+class CameraIconView extends View {
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint white = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint lens = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    CameraIconView(Context ctx) {
+        super(ctx);
+        fill.setColor(Color.parseColor("#3D6BFF"));
+        white.setColor(Color.WHITE);
+        lens.setColor(Color.parseColor("#7AD7FF"));
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+        float w = getWidth();
+        float h = getHeight();
+        c.drawRoundRect(new RectF(w * 0.38f, h * 0.26f, w * 0.6f, h * 0.38f),
+                w * 0.04f, w * 0.04f, fill);
+        c.drawRoundRect(new RectF(w * 0.2f, h * 0.33f, w * 0.8f, h * 0.7f),
+                w * 0.08f, w * 0.08f, fill);
+        c.drawCircle(w * 0.5f, h * 0.515f, w * 0.12f, white);
+        c.drawCircle(w * 0.5f, h * 0.515f, w * 0.07f, lens);
+        c.drawCircle(w * 0.7f, h * 0.41f, w * 0.022f, white);
+    }
+}
+
+class ChatIconView extends View {
+    private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    ChatIconView(Context ctx) {
+        super(ctx);
+        fill.setColor(Color.parseColor("#3D6BFF"));
+        dot.setColor(Color.WHITE);
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+        float w = getWidth();
+        float h = getHeight();
+        c.drawRoundRect(new RectF(w * 0.2f, h * 0.24f, w * 0.8f, h * 0.64f),
+                w * 0.14f, w * 0.14f, fill);
+        Path tail = new Path();
+        tail.moveTo(w * 0.34f, h * 0.6f);
+        tail.lineTo(w * 0.3f, h * 0.78f);
+        tail.lineTo(w * 0.5f, h * 0.62f);
+        tail.close();
+        c.drawPath(tail, fill);
+        c.drawCircle(w * 0.36f, h * 0.44f, w * 0.045f, dot);
+        c.drawCircle(w * 0.5f, h * 0.44f, w * 0.045f, dot);
+        c.drawCircle(w * 0.64f, h * 0.44f, w * 0.045f, dot);
     }
 }
 
