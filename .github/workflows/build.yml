@@ -15,6 +15,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
+      - name: Create Keys.java
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          mkdir -p app/src/main/java/com/maya/app
+          {
+            echo 'package com.maya.app;'
+            echo 'public class Keys {'
+            echo "    public static final String GEMINI = \"$GEMINI_API_KEY\";"
+            echo "    public static final String ELEVEN_KEY = \"$ELEVENLABS_API_KEY\";"
+            echo "    public static final String ELEVEN_VOICE = \"$ELEVENLABS_VOICE_ID\";"
+            echo '}'
+          } > app/src/main/java/com/maya/app/Keys.java
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
