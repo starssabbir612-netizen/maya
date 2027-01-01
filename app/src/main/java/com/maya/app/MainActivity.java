@@ -45,9 +45,9 @@ public class MainActivity extends Activity {
         b.setGravity(Gravity.CENTER);
         b.setBackground(shape(true, Color.parseColor("#CC120A14"), Color.parseColor("#FF6FC0"), 0));
         b.setElevation(dp(10));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(44), dp(44));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(38), dp(38));
         p.gravity = Gravity.TOP | grav;
-        p.setMargins(dp(12), dp(8), dp(12), 0);
+        p.setMargins(dp(10), dp(10), dp(10), 0);
         root.addView(b, p);
     }
 
@@ -67,19 +67,19 @@ public class MainActivity extends Activity {
         // ===== Top island =====
         LinearLayout island = new LinearLayout(this);
         island.setGravity(Gravity.CENTER);
-        island.setPadding(dp(14), dp(3), dp(14), dp(3));
+        island.setPadding(dp(12), dp(3), dp(12), dp(3));
         island.setBackground(shape(false, Color.parseColor("#F2120A14"), pink, 40));
         island.setElevation(dp(14));
 
         View fly1 = new ButterflyView(this, "#FFC1E3", "#C77DFF");
-        LinearLayout.LayoutParams f1 = lp(34, 28);
-        f1.rightMargin = dp(8);
+        LinearLayout.LayoutParams f1 = lp(28, 22);
+        f1.rightMargin = dp(4);
         island.addView(fly1, f1);
 
         final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
         LinearLayout waves = new LinearLayout(this);
         waves.setGravity(Gravity.CENTER_VERTICAL);
-        int[] hs = {6, 10, 16, 22, 14, 24, 12, 20, 9, 16, 11, 7};
+        int[] hs = {6, 12, 20, 14, 22, 12, 18, 9, 14, 7};
         for (int i = 0; i < hs.length; i++) {
             View bar = new View(this);
             bar.setBackgroundColor(Color.parseColor("#FF3D9A"));
@@ -93,16 +93,16 @@ public class MainActivity extends Activity {
 
         final TextView eyes = new TextView(this);
         eyes.setText("\u25D5 \u203F \u25D5");
-        eyes.setTextSize(18);
+        eyes.setTextSize(16);
         eyes.setTextColor(Color.WHITE);
-        eyes.setPadding(dp(14), 0, dp(14), 0);
+        eyes.setPadding(dp(10), 0, dp(10), 0);
         island.addView(eyes);
 
-        island.addView(new BowView(this), lp(30, 22));
+        island.addView(new BowView(this), lp(28, 20));
 
         View fly2 = new ButterflyView(this, "#FFB3DC", "#7AD7FF");
-        LinearLayout.LayoutParams f2 = lp(34, 28);
-        f2.leftMargin = dp(8);
+        LinearLayout.LayoutParams f2 = lp(28, 22);
+        f2.leftMargin = dp(4);
         island.addView(fly2, f2);
         loop(fly1, "scaleX", 1f, 0.7f, 320).start();
         loop(fly2, "scaleX", 1f, 0.7f, 320).start();
@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
 
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-2, -2);
         ip.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        ip.topMargin = dp(8);
+        ip.topMargin = dp(12);
         root.addView(island, ip);
 
         // ===== Name =====
@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
         loop(nameBox, "alpha", 0.75f, 1f, 1400).start();
         FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-2, -2);
         np.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        np.topMargin = dp(50);
+        np.topMargin = dp(52);
         root.addView(nameBox, np);
 
         // ===== Chat bar =====
@@ -240,8 +240,8 @@ public class MainActivity extends Activity {
         root.addView(row, rp);
 
         // ===== Corner buttons =====
-        corner(root, "\u22EE", 26, Gravity.LEFT);
-        corner(root, "\u2699", 24, Gravity.RIGHT);
+        corner(root, "\u22EE", 24, Gravity.LEFT);
+        corner(root, "\u2699", 22, Gravity.RIGHT);
 
         setContentView(root);
     }
