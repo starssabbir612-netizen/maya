@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
         final android.media.AudioManager beepAm = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
-final int[] beepStreams = {android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION};
+final int[] beepStreams = {android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_MUSIC};
 for (int s : beepStreams) {
     try { beepAm.adjustStreamVolume(s, android.media.AudioManager.ADJUST_MUTE, 0); } catch (SecurityException ignored) {}
 }
