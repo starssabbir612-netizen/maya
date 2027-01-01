@@ -1,11 +1,17 @@
 package com.maya.app;
 
+import android.Manifest;
 import android.animation.*;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
 import android.os.*;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.text.InputType;
 import android.view.*;
 import android.widget.*;
@@ -13,6 +19,9 @@ import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     float d;
+    SpeechRecognizer sr;
+    boolean talking = false;
+    final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
 
     int dp(float v) { return (int) (v * d); }
 
@@ -51,6 +60,60 @@ public class MainActivity extends Activity {
         root.addView(b, p);
     }
 
+    void setWaves(boolean on) {
+        talking = on;
+        for (ObjectAnimator an : anims) {
+            if (on) {
+                an.start();
+            } else {
+                an.cancel();
+                ((View) an.getTarget()).setScaleY(0.25f);
+            }
+        }
+    }
+
+    void startListening() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+            setWaves(false);
+            return;
+        }
+        if (sr == null) {
+            sr = SpeechRecognizer.createSpeechRecognizer(this);
+            sr.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle b) {}
+                public void onBeginningOfSpeech() {}
+                public void onRmsChanged(float v) {}
+                public void onBufferReceived(byte[] b) {}
+                public void onEndOfSpeech() {}
+                public void onPartialResults(Bundle b) {}
+                public void onEvent(int t, Bundle b) {}
+                public void onError(int e) {
+                    setWaves(false);
+                    Toast.makeText(MainActivity.this, "Mic error " + e, Toast.LENGTH_SHORT).show();
+                }
+                public void onResults(Bundle b) {
+                    setWaves(false);
+                    ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (r != null && !r.isEmpty()) {
+                        Toast.makeText(MainActivity.this, r.get(0), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
+        sr.startListening(i);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (sr != null) sr.destroy();
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -76,7 +139,6 @@ public class MainActivity extends Activity {
         f1.rightMargin = dp(4);
         island.addView(fly1, f1);
 
-        final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
         LinearLayout waves = new LinearLayout(this);
         waves.setGravity(Gravity.CENTER_VERTICAL);
         int[] hs = {6, 12, 20, 14, 22, 12, 18, 9, 14, 7};
@@ -207,17 +269,14 @@ public class MainActivity extends Activity {
         }
         row.addView(mic, lp(64, 64));
 
-        final boolean[] talking = new boolean[]{false};
         mic.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                talking[0] = !talking[0];
-                for (ObjectAnimator an : anims) {
-                    if (talking[0]) {
-                        an.start();
-                    } else {
-                        an.cancel();
-                        ((View) an.getTarget()).setScaleY(0.25f);
-                    }
+                if (!talking) {
+                    setWaves(true);
+                    startListening();
+                } else {
+                    setWaves(false);
+                    if (sr != null) sr.stopListening();
                 }
             }
         });
