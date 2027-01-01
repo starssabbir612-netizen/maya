@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     float d;
     SpeechRecognizer sr;
     boolean talking = false;
+    final Handler hh = new Handler();
     final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
 
     int dp(float v) { return (int) (v * d); }
@@ -72,6 +73,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    void restartSoon(long ms) {
+        hh.postDelayed(new Runnable() {
+            public void run() {
+                if (talking) startListening();
+            }
+        }, ms);
+    }
+
     void startListening() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -90,15 +99,24 @@ public class MainActivity extends Activity {
                 public void onPartialResults(Bundle b) {}
                 public void onEvent(int t, Bundle b) {}
                 public void onError(int e) {
-                    setWaves(false);
-                    Toast.makeText(MainActivity.this, "Mic error " + e, Toast.LENGTH_SHORT).show();
+                    if (!talking) return;
+                    // 6 = kichu bolen ni, 7 = bujhte pare ni, 8 = busy
+                    if (e == 6 || e == 7) {
+                        restartSoon(300);
+                    } else if (e == 8) {
+                        sr.cancel();
+                        restartSoon(800);
+                    } else {
+                        setWaves(false);
+                        Toast.makeText(MainActivity.this, "Mic error " + e, Toast.LENGTH_SHORT).show();
+                    }
                 }
                 public void onResults(Bundle b) {
-                    setWaves(false);
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty()) {
                         Toast.makeText(MainActivity.this, r.get(0), Toast.LENGTH_LONG).show();
                     }
+                    if (talking) restartSoon(300);
                 }
             });
         }
@@ -111,6 +129,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        talking = false;
+        hh.removeCallbacksAndMessages(null);
         if (sr != null) sr.destroy();
     }
 
@@ -276,7 +296,8 @@ public class MainActivity extends Activity {
                     startListening();
                 } else {
                     setWaves(false);
-                    if (sr != null) sr.stopListening();
+                    hh.removeCallbacksAndMessages(null);
+                    if (sr != null) sr.cancel();
                 }
             }
         });
