@@ -1,4 +1,3 @@
-
 package com.maya.app;
 
 import android.animation.*;
@@ -68,7 +67,7 @@ public class MainActivity extends Activity {
         // ===== Top island =====
         LinearLayout island = new LinearLayout(this);
         island.setGravity(Gravity.CENTER);
-        island.setPadding(dp(14), dp(5), dp(14), dp(5));
+        island.setPadding(dp(14), dp(3), dp(14), dp(3));
         island.setBackground(shape(false, Color.parseColor("#F2120A14"), pink, 40));
         island.setElevation(dp(14));
 
@@ -99,7 +98,7 @@ public class MainActivity extends Activity {
         eyes.setPadding(dp(14), 0, dp(14), 0);
         island.addView(eyes);
 
-        island.addView(new DollView(this), lp(40, 48));
+        island.addView(new BowView(this), lp(30, 22));
 
         View fly2 = new ButterflyView(this, "#FFB3DC", "#7AD7FF");
         LinearLayout.LayoutParams f2 = lp(34, 28);
@@ -123,7 +122,7 @@ public class MainActivity extends Activity {
 
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-2, -2);
         ip.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        ip.topMargin = dp(2);
+        ip.topMargin = dp(8);
         root.addView(island, ip);
 
         // ===== Name =====
@@ -248,83 +247,30 @@ public class MainActivity extends Activity {
     }
 }
 
-class DollView extends View {
+class BowView extends View {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private boolean closed = false;
 
-    private final Runnable blinkTask = new Runnable() {
-        public void run() {
-            closed = !closed;
-            invalidate();
-            postDelayed(this, closed ? 160 : 2800);
-        }
-    };
-
-    DollView(Context c) { super(c); }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        postDelayed(blinkTask, 2000);
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        removeCallbacks(blinkTask);
-        super.onDetachedFromWindow();
-    }
-
-    private void dot(Canvas c, String color, float x, float y, float r) {
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(Color.parseColor(color));
-        c.drawCircle(x, y, r, p);
-    }
+    BowView(Context c) { super(c); }
 
     @Override
     protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight(), x = w / 2f;
-        String hair = "#5A2E22", skin = "#FFE0CC";
-        dot(c, hair, x - w * 0.37f, h * 0.48f, w * 0.13f);
-        dot(c, hair, x + w * 0.37f, h * 0.48f, w * 0.13f);
-        dot(c, hair, x, h * 0.34f, w * 0.40f);
-        dot(c, skin, x - w * 0.10f, h * 0.92f, w * 0.07f);
-        dot(c, skin, x + w * 0.10f, h * 0.92f, w * 0.07f);
-        Path dress = new Path();
-        dress.moveTo(x - w * 0.12f, h * 0.62f);
-        dress.lineTo(x + w * 0.12f, h * 0.62f);
-        dress.lineTo(x + w * 0.28f, h * 0.90f);
-        dress.lineTo(x - w * 0.28f, h * 0.90f);
-        dress.close();
+        float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Color.parseColor("#FF5CAD"));
-        c.drawPath(dress, p);
-        dot(c, skin, x - w * 0.24f, h * 0.74f, w * 0.06f);
-        dot(c, skin, x + w * 0.24f, h * 0.74f, w * 0.06f);
-        dot(c, skin, x, h * 0.40f, w * 0.32f);
-        p.setColor(Color.parseColor(hair));
-        c.drawArc(new RectF(x - w * 0.33f, h * 0.08f, x + w * 0.33f, h * 0.48f), 185, 170, true, p);
-        float ey = h * 0.43f;
-        if (closed) {
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(w * 0.035f);
-            p.setColor(Color.parseColor("#3A1830"));
-            c.drawLine(x - w * 0.19f, ey, x - w * 0.07f, ey, p);
-            c.drawLine(x + w * 0.07f, ey, x + w * 0.19f, ey, p);
-        } else {
-            dot(c, "#3A1830", x - w * 0.13f, ey, w * 0.065f);
-            dot(c, "#3A1830", x + w * 0.13f, ey, w * 0.065f);
-            dot(c, "#FFFFFF", x - w * 0.15f, ey - w * 0.02f, w * 0.024f);
-            dot(c, "#FFFFFF", x + w * 0.11f, ey - w * 0.02f, w * 0.024f);
-        }
-        dot(c, "#FF9EBB", x - w * 0.22f, h * 0.51f, w * 0.045f);
-        dot(c, "#FF9EBB", x + w * 0.22f, h * 0.51f, w * 0.045f);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(w * 0.03f);
-        p.setColor(Color.parseColor("#C2386F"));
-        c.drawArc(new RectF(x - w * 0.07f, h * 0.46f, x + w * 0.07f, h * 0.55f), 20, 140, false, p);
-        dot(c, "#FF2E93", x - w * 0.13f, h * 0.10f, w * 0.10f);
-        dot(c, "#FF2E93", x + w * 0.13f, h * 0.10f, w * 0.10f);
-        dot(c, "#FFC1E3", x, h * 0.10f, w * 0.06f);
+        p.setColor(Color.parseColor("#E0212E"));
+        Path l = new Path();
+        l.moveTo(cx, cy);
+        l.lineTo(w * 0.02f, h * 0.05f);
+        l.lineTo(w * 0.02f, h * 0.95f);
+        l.close();
+        c.drawPath(l, p);
+        Path r = new Path();
+        r.moveTo(cx, cy);
+        r.lineTo(w * 0.98f, h * 0.05f);
+        r.lineTo(w * 0.98f, h * 0.95f);
+        r.close();
+        c.drawPath(r, p);
+        p.setColor(Color.parseColor("#FF5C66"));
+        c.drawCircle(cx, cy, h * 0.17f, p);
     }
 }
 
