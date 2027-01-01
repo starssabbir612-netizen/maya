@@ -164,6 +164,16 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
+        final android.media.AudioManager beepAm = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+final int[] beepStreams = {android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION};
+for (int s : beepStreams) {
+    try { beepAm.adjustStreamVolume(s, android.media.AudioManager.ADJUST_MUTE, 0); } catch (SecurityException ignored) {}
+}
+new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+    for (int s : beepStreams) {
+        try { beepAm.adjustStreamVolume(s, android.media.AudioManager.ADJUST_UNMUTE, 0); } catch (SecurityException ignored) {}
+    }
+}, 1500);
         sr.startListening(i);
     }
 
