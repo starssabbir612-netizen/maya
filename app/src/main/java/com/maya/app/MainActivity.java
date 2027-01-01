@@ -16,6 +16,9 @@ import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import java.util.ArrayList;
+import java.io.*;
+import java.net.*;
+import org.json.*;
 
 public class MainActivity extends Activity {
     float d;
@@ -81,6 +84,45 @@ public class MainActivity extends Activity {
         }, ms);
     }
 
+    void askGemini(final String text) {
+        new Thread(new Runnable() {
+            public void run() {
+                String out;
+                try {
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + Keys.GEMINI);
+                    HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                    c.setRequestMethod("POST");
+                    c.setRequestProperty("Content-Type", "application/json");
+                    c.setDoOutput(true);
+                    JSONObject part = new JSONObject().put("text", "তুমি মায়া, বাংলায় ছোট করে মিষ্টি করে উত্তর দাও। " + text);
+                    JSONObject body = new JSONObject().put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))));
+                    OutputStream os = c.getOutputStream();
+                    os.write(body.toString().getBytes("UTF-8"));
+                    os.close();
+                    int code = c.getResponseCode();
+                    InputStream is = code < 400 ? c.getInputStream() : c.getErrorStream();
+                    BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    if (code >= 400) {
+                        out = "Gemini error " + code;
+                    } else {
+                        out = new JSONObject(sb.toString()).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text");
+                    }
+                } catch (Exception e) {
+                    out = "Error: " + e.getMessage();
+                }
+                final String reply = out;
+                hh.post(new Runnable() {
+                    public void run() {
+                        Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
+    }
+
     void startListening() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -100,7 +142,6 @@ public class MainActivity extends Activity {
                 public void onEvent(int t, Bundle b) {}
                 public void onError(int e) {
                     if (!talking) return;
-                    // 6 = kichu bolen ni, 7 = bujhte pare ni, 8 = busy
                     if (e == 6 || e == 7) {
                         restartSoon(300);
                     } else if (e == 8) {
@@ -114,7 +155,7 @@ public class MainActivity extends Activity {
                 public void onResults(Bundle b) {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty()) {
-                        Toast.makeText(MainActivity.this, r.get(0), Toast.LENGTH_LONG).show();
+                        askGemini(r.get(0));
                     }
                     if (talking) restartSoon(300);
                 }
@@ -147,7 +188,6 @@ public class MainActivity extends Activity {
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
 
-        // ===== Top island =====
         LinearLayout island = new LinearLayout(this);
         island.setGravity(Gravity.CENTER);
         island.setPadding(dp(12), dp(3), dp(12), dp(3));
@@ -207,7 +247,6 @@ public class MainActivity extends Activity {
         ip.topMargin = dp(12);
         root.addView(island, ip);
 
-        // ===== Name =====
         LinearLayout nameBox = new LinearLayout(this);
         nameBox.setOrientation(LinearLayout.VERTICAL);
         nameBox.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -233,7 +272,6 @@ public class MainActivity extends Activity {
         np.topMargin = dp(52);
         root.addView(nameBox, np);
 
-        // ===== Chat bar =====
         final LinearLayout chatBar = new LinearLayout(this);
         chatBar.setGravity(Gravity.CENTER_VERTICAL);
         chatBar.setPadding(dp(16), dp(4), dp(8), dp(4));
@@ -260,7 +298,6 @@ public class MainActivity extends Activity {
         cp.setMargins(dp(14), 0, dp(14), dp(110));
         root.addView(chatBar, cp);
 
-        // ===== Bottom row =====
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER);
         int sideBg = Color.parseColor("#E6EAF4FF");
@@ -319,7 +356,6 @@ public class MainActivity extends Activity {
         rp.bottomMargin = dp(22);
         root.addView(row, rp);
 
-        // ===== Corner buttons =====
         corner(root, "\u22EE", 24, Gravity.LEFT);
         corner(root, "\u2699", 22, Gravity.RIGHT);
 
