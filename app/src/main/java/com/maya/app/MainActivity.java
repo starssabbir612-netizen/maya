@@ -64,7 +64,6 @@ public class MainActivity extends Activity {
         f1.rightMargin = (int)(8*dens);
         island.addView(fly1, f1);
 
-        // Thin sound lines: they move only while talking
         final ArrayList<ObjectAnimator> waveAnims = new ArrayList<ObjectAnimator>();
 
         LinearLayout waves = new LinearLayout(this);
@@ -100,10 +99,9 @@ public class MainActivity extends Activity {
         eyes.setPadding((int)(14*dens), 0, (int)(14*dens), 0);
         island.addView(eyes);
 
-        TextView ribbon = new TextView(this);
-        ribbon.setText("\uD83C\uDF80");
-        ribbon.setTextSize(20);
-        island.addView(ribbon);
+        DollView doll = new DollView(this);
+        island.addView(doll, new LinearLayout.LayoutParams(
+                (int)(40*dens), (int)(48*dens)));
 
         ButterflyView fly2 = new ButterflyView(this, "#FFB3DC", "#7AD7FF");
         LinearLayout.LayoutParams f2 = new LinearLayout.LayoutParams(
@@ -277,7 +275,6 @@ public class MainActivity extends Activity {
         clp.rightMargin = (int)(26*dens);
         row.addView(camBtn, clp);
 
-        // Round blue mic with thin lines inside
         final LinearLayout micBtn = new LinearLayout(this);
         micBtn.setOrientation(LinearLayout.HORIZONTAL);
         micBtn.setGravity(Gravity.CENTER);
@@ -311,7 +308,6 @@ public class MainActivity extends Activity {
         row.addView(micBtn, new LinearLayout.LayoutParams(
                 (int)(64*dens), (int)(64*dens)));
 
-        // Tap mic: lines start moving (talking). Tap again: they stop.
         final boolean[] talking = new boolean[]{false};
         micBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -352,6 +348,43 @@ public class MainActivity extends Activity {
         rp.bottomMargin = (int)(22*dens);
         root.addView(row, rp);
 
+        // ===== Corner buttons: three dots (left), gear (right) =====
+        TextView menuBtn = new TextView(this);
+        menuBtn.setText("\u22EE");
+        menuBtn.setTextSize(26);
+        menuBtn.setTextColor(Color.WHITE);
+        menuBtn.setGravity(Gravity.CENTER);
+        GradientDrawable menuBg = new GradientDrawable();
+        menuBg.setShape(GradientDrawable.OVAL);
+        menuBg.setColor(Color.parseColor("#CC120A14"));
+        menuBg.setStroke((int)(2*dens), Color.parseColor("#FF6FC0"));
+        menuBtn.setBackground(menuBg);
+        menuBtn.setElevation(10*dens);
+        FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(
+                (int)(44*dens), (int)(44*dens));
+        mp.gravity = Gravity.TOP | Gravity.LEFT;
+        mp.leftMargin = (int)(12*dens);
+        mp.topMargin = (int)(8*dens);
+        root.addView(menuBtn, mp);
+
+        TextView gearBtn = new TextView(this);
+        gearBtn.setText("\u2699");
+        gearBtn.setTextSize(24);
+        gearBtn.setTextColor(Color.WHITE);
+        gearBtn.setGravity(Gravity.CENTER);
+        GradientDrawable gearBg = new GradientDrawable();
+        gearBg.setShape(GradientDrawable.OVAL);
+        gearBg.setColor(Color.parseColor("#CC120A14"));
+        gearBg.setStroke((int)(2*dens), Color.parseColor("#FF6FC0"));
+        gearBtn.setBackground(gearBg);
+        gearBtn.setElevation(10*dens);
+        FrameLayout.LayoutParams gp = new FrameLayout.LayoutParams(
+                (int)(44*dens), (int)(44*dens));
+        gp.gravity = Gravity.TOP | Gravity.RIGHT;
+        gp.rightMargin = (int)(12*dens);
+        gp.topMargin = (int)(8*dens);
+        root.addView(gearBtn, gp);
+
         setContentView(root);
     }
 
@@ -361,6 +394,102 @@ public class MainActivity extends Activity {
         g.setColor(Color.parseColor("#E6EAF4FF"));
         g.setStroke((int)(2*dens), Color.parseColor("#5B8CFF"));
         return g;
+    }
+}
+
+class DollView extends View {
+    private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean closed = false;
+
+    private final Runnable blinkTask = new Runnable() {
+        public void run() {
+            closed = !closed;
+            invalidate();
+            postDelayed(this, closed ? 160 : 2800);
+        }
+    };
+
+    DollView(Context c) {
+        super(c);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        postDelayed(blinkTask, 2000);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(blinkTask);
+        super.onDetachedFromWindow();
+    }
+
+    private void circle(Canvas c, String color, float x, float y, float r) {
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Color.parseColor(color));
+        c.drawCircle(x, y, r, p);
+    }
+
+    @Override
+    protected void onDraw(Canvas c) {
+        float w = getWidth();
+        float h = getHeight();
+        float x = w / 2f;
+        String hair = "#5A2E22";
+        String skin = "#FFE0CC";
+
+        circle(c, hair, x - w * 0.37f, h * 0.48f, w * 0.13f);
+        circle(c, hair, x + w * 0.37f, h * 0.48f, w * 0.13f);
+        circle(c, hair, x, h * 0.34f, w * 0.40f);
+
+        circle(c, skin, x - w * 0.10f, h * 0.92f, w * 0.07f);
+        circle(c, skin, x + w * 0.10f, h * 0.92f, w * 0.07f);
+
+        Path dress = new Path();
+        dress.moveTo(x - w * 0.12f, h * 0.62f);
+        dress.lineTo(x + w * 0.12f, h * 0.62f);
+        dress.lineTo(x + w * 0.28f, h * 0.90f);
+        dress.lineTo(x - w * 0.28f, h * 0.90f);
+        dress.close();
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Color.parseColor("#FF5CAD"));
+        c.drawPath(dress, p);
+
+        circle(c, skin, x - w * 0.24f, h * 0.74f, w * 0.06f);
+        circle(c, skin, x + w * 0.24f, h * 0.74f, w * 0.06f);
+
+        circle(c, skin, x, h * 0.40f, w * 0.32f);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Color.parseColor(hair));
+        c.drawArc(new RectF(x - w * 0.33f, h * 0.08f, x + w * 0.33f, h * 0.48f),
+                185, 170, true, p);
+
+        float ey = h * 0.43f;
+        if (closed) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(w * 0.035f);
+            p.setColor(Color.parseColor("#3A1830"));
+            c.drawLine(x - w * 0.19f, ey, x - w * 0.07f, ey, p);
+            c.drawLine(x + w * 0.07f, ey, x + w * 0.19f, ey, p);
+        } else {
+            circle(c, "#3A1830", x - w * 0.13f, ey, w * 0.065f);
+            circle(c, "#3A1830", x + w * 0.13f, ey, w * 0.065f);
+            circle(c, "#FFFFFF", x - w * 0.15f, ey - w * 0.02f, w * 0.024f);
+            circle(c, "#FFFFFF", x + w * 0.11f, ey - w * 0.02f, w * 0.024f);
+        }
+
+        circle(c, "#FF9EBB", x - w * 0.22f, h * 0.51f, w * 0.045f);
+        circle(c, "#FF9EBB", x + w * 0.22f, h * 0.51f, w * 0.045f);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(w * 0.03f);
+        p.setColor(Color.parseColor("#C2386F"));
+        c.drawArc(new RectF(x - w * 0.07f, h * 0.46f, x + w * 0.07f, h * 0.55f),
+                20, 140, false, p);
+
+        circle(c, "#FF2E93", x - w * 0.13f, h * 0.10f, w * 0.10f);
+        circle(c, "#FF2E93", x + w * 0.13f, h * 0.10f, w * 0.10f);
+        circle(c, "#FFC1E3", x, h * 0.10f, w * 0.06f);
     }
 }
 
@@ -429,38 +558,3 @@ class ButterflyView extends View {
         super(ctx);
         c1 = Color.parseColor(a);
         c2 = Color.parseColor(b);
-        setLayerType(LAYER_TYPE_SOFTWARE, null);
-        edge.setStyle(Paint.Style.STROKE);
-        edge.setColor(Color.WHITE);
-        edge.setStrokeWidth(1.2f);
-        body.setColor(Color.WHITE);
-    }
-
-    @Override
-    protected void onDraw(Canvas c) {
-        float w = getWidth();
-        float h = getHeight();
-        float cx = w / 2f;
-        wing.setShader(new LinearGradient(0, 0, w, h, c1, c2, Shader.TileMode.CLAMP));
-        wing.setShadowLayer(w * 0.25f, 0, 0, c2);
-
-        RectF ul = new RectF(cx - w * 0.48f, h * 0.04f, cx - w * 0.02f, h * 0.58f);
-        RectF ur = new RectF(cx + w * 0.02f, h * 0.04f, cx + w * 0.48f, h * 0.58f);
-        RectF ll = new RectF(cx - w * 0.38f, h * 0.48f, cx - w * 0.03f, h * 0.96f);
-        RectF lr = new RectF(cx + w * 0.03f, h * 0.48f, cx + w * 0.38f, h * 0.96f);
-
-        c.drawOval(ul, wing);
-        c.drawOval(ur, wing);
-        c.drawOval(ll, wing);
-        c.drawOval(lr, wing);
-        c.drawOval(ul, edge);
-        c.drawOval(ur, edge);
-        c.drawOval(ll, edge);
-        c.drawOval(lr, edge);
-
-        c.drawRoundRect(new RectF(cx - w * 0.04f, h * 0.2f, cx + w * 0.04f, h * 0.9f),
-                w * 0.04f, w * 0.04f, body);
-        c.drawLine(cx, h * 0.22f, cx - w * 0.14f, h * 0.02f, edge);
-        c.drawLine(cx, h * 0.22f, cx + w * 0.14f, h * 0.02f, edge);
-    }
-}
