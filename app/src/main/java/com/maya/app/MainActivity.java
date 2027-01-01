@@ -29,6 +29,26 @@ public class MainActivity extends Activity {
 
     int dp(float v) { return (int) (v * d); }
 
+    void muteBeep(boolean mute) {
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+        int[] streams = {android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_MUSIC};
+        for (int s : streams) {
+            try {
+                am.adjustStreamVolume(s, mute ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE, 0);
+            } catch (SecurityException ignored) {}
+        }
+    }
+
+    void myBeep() {
+        try {
+            final android.media.ToneGenerator tg = new android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 80);
+            tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 150);
+            hh.postDelayed(new Runnable() {
+                public void run() { tg.release(); }
+            }, 400);
+        } catch (Exception ignored) {}
+    }
+
     GradientDrawable shape(boolean oval, int color, int stroke, float radius) {
         GradientDrawable g = new GradientDrawable();
         if (oval) g.setShape(GradientDrawable.OVAL);
@@ -66,6 +86,7 @@ public class MainActivity extends Activity {
 
     void setWaves(boolean on) {
         talking = on;
+        muteBeep(on);
         for (ObjectAnimator an : anims) {
             if (on) {
                 an.start();
@@ -164,16 +185,6 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
-        final android.media.AudioManager beepAm = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
-final int[] beepStreams = {android.media.AudioManager.STREAM_SYSTEM, android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_MUSIC};
-for (int s : beepStreams) {
-    try { beepAm.adjustStreamVolume(s, android.media.AudioManager.ADJUST_MUTE, 0); } catch (SecurityException ignored) {}
-}
-new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-    for (int s : beepStreams) {
-        try { beepAm.adjustStreamVolume(s, android.media.AudioManager.ADJUST_UNMUTE, 0); } catch (SecurityException ignored) {}
-    }
-}, 1500);
         sr.startListening(i);
     }
 
@@ -181,6 +192,7 @@ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
     protected void onDestroy() {
         super.onDestroy();
         talking = false;
+        muteBeep(false);
         hh.removeCallbacksAndMessages(null);
         if (sr != null) sr.destroy();
     }
@@ -340,11 +352,13 @@ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             public void onClick(View v) {
                 if (!talking) {
                     setWaves(true);
+                    myBeep();
                     startListening();
                 } else {
                     setWaves(false);
                     hh.removeCallbacksAndMessages(null);
                     if (sr != null) sr.cancel();
+                    myBeep();
                 }
             }
         });
