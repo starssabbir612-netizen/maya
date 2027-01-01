@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
             public void run() {
                 String out;
                 try {
-                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + Keys.GEMINI);
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/3.5-flash-lite:generateContent?key=" + Keys.GEMINI);
                     HttpURLConnection c = (HttpURLConnection) u.openConnection();
                     c.setRequestMethod("POST");
                     c.setRequestProperty("Content-Type", "application/json");
