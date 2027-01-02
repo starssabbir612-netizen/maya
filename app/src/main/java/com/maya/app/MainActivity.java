@@ -349,7 +349,7 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d = getResources().getDisplayMetrics().density;
-        tts = new android.speech.tts.TextToSpeech(this, new android.speech.tts.TextToSpeech.OnInitListener() { public void onInit(int s) { if (s == 0) tts.setLanguage(new java.util.Locale("bn", "BD")); } });
+        tts = new android.speech.tts.TextToSpeech(this, new android.speech.tts.TextToSpeech.OnInitListener() { public void onInit(int s) { if (s == 0) tts.setLanguage(new java.util.Locale("bn", "IN")); } });
         tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
             public void onStart(String id) {}
             public void onDone(String id) {
