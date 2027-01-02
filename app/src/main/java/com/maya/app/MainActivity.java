@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
                             int rate = 24000;
                             android.media.AudioTrack at = new android.media.AudioTrack.Builder()
                                     .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA
+                                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                                             .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
                                     .setAudioFormat(new android.media.AudioFormat.Builder()
                                             .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
