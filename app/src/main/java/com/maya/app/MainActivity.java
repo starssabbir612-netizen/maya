@@ -16,17 +16,33 @@ import android.text.InputType;
 import android.view.*;
 import android.widget.*;
 import java.util.ArrayList;
+import java.io.File;
 import java.io.*;
 import java.net.*;
 import org.json.*;
 
 public class MainActivity extends Activity {
     float d;
+    android.media.MediaPlayer edgePlayer;
     SpeechRecognizer sr;
     boolean talking = false;
     final Handler hh = new Handler();
     android.speech.tts.TextToSpeech tts;
     final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
+    android.media.AudioTrack player;
+    int turn = 0;
+
+    void stopVoice() {
+        turn++;
+        hh.removeCallbacksAndMessages(null);
+        if (player != null) { player.release(); player = null; }
+        if (edgePlayer != null) { try { edgePlayer.release(); } catch (Exception ignored) {} edgePlayer = null; }
+        if (tts != null) tts.stop();
+    }
+
+    void resume() {
+        if (talking) restartSoon(300);
+    }
 
     int dp(float v) { return (int) (v * d); }
 
@@ -106,73 +122,133 @@ public class MainActivity extends Activity {
             }
         }, ms);
     }
-
     void speakEleven(final String text) {
-    new Thread(new Runnable() {
-        public void run() {
-            try {
-                URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + Keys.GEMINI);
-                HttpURLConnection c = (HttpURLConnection) u.openConnection();
-                c.setRequestMethod("POST");
-                c.setRequestProperty("Content-Type", "application/json");
-                c.setDoOutput(true);
-                JSONObject voice = new JSONObject().put("prebuiltVoiceConfig", new JSONObject().put("voiceName", "Kore"));
-                JSONObject speech = new JSONObject().put("voiceConfig", voice).put("languageCode", "bn-IN");
-                JSONObject gen = new JSONObject().put("responseModalities", new JSONArray().put("AUDIO")).put("speechConfig", speech);
-                JSONObject part = new JSONObject().put("text", text);
-                JSONObject body = new JSONObject()
-                        .put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))))
-                        .put("generationConfig", gen);
-                OutputStream os = c.getOutputStream();
-                os.write(body.toString().getBytes("UTF-8"));
-                os.close();
-                int code = c.getResponseCode();
-                if (code >= 400) throw new Exception("gemini tts " + code);
-                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null) sb.append(line);
-                String b64 = new JSONObject(sb.toString()).getJSONArray("candidates").getJSONObject(0)
-                        .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
-                        .getJSONObject("inlineData").getString("data");
-                final byte[] pcm = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
-                hh.post(new Runnable() {
-                    public void run() {
-                        try {
-                            int rate = 24000;
-                            android.media.AudioTrack at = new android.media.AudioTrack.Builder()
-                                    .setAudioAttributes(new android.media.AudioAttributes.Builder()
-                                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                                    .setAudioFormat(new android.media.AudioFormat.Builder()
-                                            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
-                                            .setSampleRate(rate)
-                                            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
-                                    .setBufferSizeInBytes(pcm.length)
-                                    .setTransferMode(android.media.AudioTrack.MODE_STATIC)
-                                    .build();
-                            at.write(pcm, 0, pcm.length);
-                            at.play();
-                        } catch (Exception e) {
-                            Toast.makeText(MainActivity.this, "Play error", Toast.LENGTH_SHORT).show();
+        final int my = turn;
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + Keys.GEMINI);
+                    HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                    c.setRequestMethod("POST");
+                    c.setRequestProperty("Content-Type", "application/json");
+                    c.setDoOutput(true);
+                    JSONObject voice = new JSONObject().put("prebuiltVoiceConfig", new JSONObject().put("voiceName", "Kore"));
+                    JSONObject speech = new JSONObject().put("voiceConfig", voice).put("languageCode", "bn-IN");
+                    JSONObject gen = new JSONObject().put("responseModalities", new JSONArray().put("AUDIO")).put("speechConfig", speech);
+                    JSONObject part = new JSONObject().put("text", text);
+                    JSONObject body = new JSONObject()
+                            .put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))))
+                            .put("generationConfig", gen);
+                    OutputStream os = c.getOutputStream();
+                    os.write(body.toString().getBytes("UTF-8"));
+                    os.close();
+                    int code = c.getResponseCode();
+                    if (code >= 400) throw new Exception("gemini tts " + code);
+                    BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    String b64 = new JSONObject(sb.toString()).getJSONArray("candidates").getJSONObject(0)
+                            .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
+                            .getJSONObject("inlineData").getString("data");
+                    final byte[] pcm = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                    hh.post(new Runnable() {
+                        public void run() {
+                            if (my != turn) return;
+                            try {
+                                int rate = 24000;
+                                final android.media.AudioTrack at = new android.media.AudioTrack.Builder()
+                                        .setAudioAttributes(new android.media.AudioAttributes.Builder()
+                                                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                                        .setAudioFormat(new android.media.AudioFormat.Builder()
+                                                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                                .setSampleRate(rate)
+                                                .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                                        .setBufferSizeInBytes(pcm.length)
+                                        .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                                        .build();
+                                at.write(pcm, 0, pcm.length);
+                                at.play();
+                                player = at;
+                                hh.postDelayed(new Runnable() {
+                                    public void run() {
+                                        if (my != turn) return;
+                                        at.release();
+                                        player = null;
+                                        resume();
+                                    }
+                                }, pcm.length * 1000L / (24000 * 2) + 200);
+                            } catch (Exception e) {
+                                Toast.makeText(MainActivity.this, "Play error", Toast.LENGTH_SHORT).show();
+                                resume();
+                            }
                         }
-                    }
-                });
-            } catch (final Exception e) {
-                hh.post(new Runnable() {
-                    public void run() {
-                        Toast.makeText(MainActivity.this, "Voice error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                        Bundle tb = new Bundle();
-                        tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL);
-                        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
-                    }
-                });
+                    });
+                } catch (final Exception e) {
+                    hh.post(new Runnable() {
+                        public void run() {
+                            if (my != turn) return;
+                            speakNabanita(text, my);
+                        }
+                    });
+                }
             }
-        }
-    }).start();
+        }).start();
     }
-    
+
+    void speakNabanita(final String text, final int my) {
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    final byte[] mp3 = EdgeTts.synth(text);
+                    hh.post(new Runnable() {
+                        public void run() {
+                            if (my != turn) return;
+                            try {
+                                final File f = File.createTempFile("maya", ".mp3", getCacheDir());
+                                FileOutputStream fo = new FileOutputStream(f);
+                                fo.write(mp3);
+                                fo.close();
+                                if (edgePlayer != null) edgePlayer.release();
+                                final android.media.MediaPlayer mp = new android.media.MediaPlayer();
+                                edgePlayer = mp;
+                                mp.setDataSource(f.getPath());
+                                mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                                    public void onCompletion(android.media.MediaPlayer m) {
+                                        m.release();
+                                        if (edgePlayer == m) edgePlayer = null;
+                                        f.delete();
+                                        if (my == turn) resume();
+                                    }
+                                });
+                                mp.prepare();
+                                mp.start();
+                            } catch (Exception e) {
+                                phoneVoice(text, my);
+                            }
+                        }
+                    });
+                } catch (Exception e) {
+                    hh.post(new Runnable() {
+                        public void run() {
+                            if (my == turn) phoneVoice(text, my);
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    void phoneVoice(String text, int my) {
+        Bundle tb = new Bundle();
+        tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL);
+        int ok = tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
+        if (ok != android.speech.tts.TextToSpeech.SUCCESS) resume();
+    }
+
     void askGemini(final String text) {
+        final int my = turn;
         new Thread(new Runnable() {
             public void run() {
                 String out;
@@ -204,6 +280,7 @@ public class MainActivity extends Activity {
                 final String reply = out;
                 hh.post(new Runnable() {
                     public void run() {
+                        if (my != turn) return;
                         Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
                         speakEleven(reply);
                     }
@@ -230,7 +307,7 @@ public class MainActivity extends Activity {
                 public void onPartialResults(Bundle b) {}
                 public void onEvent(int t, Bundle b) {}
                 public void onError(int e) {
-                    if (!talking) return;
+                    if (!talking || e == 5) return;
                     if (e == 6 || e == 7) {
                         restartSoon(300);
                     } else if (e == 8) {
@@ -245,8 +322,9 @@ public class MainActivity extends Activity {
                     ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     if (r != null && !r.isEmpty()) {
                         askGemini(r.get(0));
+                    } else {
+                        resume();
                     }
-                    if (talking) restartSoon(300);
                 }
             });
         }
@@ -261,7 +339,8 @@ public class MainActivity extends Activity {
         super.onDestroy();
         talking = false;
         muteBeep(false);
-        hh.removeCallbacksAndMessages(null);
+        stopVoice();
+        if (tts != null) tts.shutdown();
         if (sr != null) sr.destroy();
     }
 
@@ -271,6 +350,13 @@ public class MainActivity extends Activity {
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d = getResources().getDisplayMetrics().density;
         tts = new android.speech.tts.TextToSpeech(this, new android.speech.tts.TextToSpeech.OnInitListener() { public void onInit(int s) { if (s == 0) tts.setLanguage(new java.util.Locale("bn", "BD")); } });
+        tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+            public void onStart(String id) {}
+            public void onDone(String id) {
+                hh.post(new Runnable() { public void run() { resume(); } });
+            }
+            public void onError(String id) { onDone(id); }
+        });
         int pink = Color.parseColor("#FF6FC0");
 
         FrameLayout root = new FrameLayout(this);
@@ -378,12 +464,23 @@ public class MainActivity extends Activity {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         chatBar.addView(input, new LinearLayout.LayoutParams(0, -2, 1f));
+        final EditText field = input;
         TextView send = new TextView(this);
         send.setText("\u27A4");
         send.setTextSize(22);
         send.setTextColor(Color.parseColor("#7AD7FF"));
         send.setGravity(Gravity.CENTER);
         chatBar.addView(send, lp(44, 44));
+        send.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String t = field.getText().toString().trim();
+                if (t.isEmpty()) return;
+                field.setText("");
+                stopVoice();
+                if (sr != null) sr.cancel();
+                askGemini(t);
+            }
+        });
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-1, -2);
         cp.gravity = Gravity.BOTTOM;
         cp.setMargins(dp(14), 0, dp(14), dp(110));
@@ -425,7 +522,7 @@ public class MainActivity extends Activity {
                     startListening();
                 } else {
                     setWaves(false);
-                    hh.removeCallbacksAndMessages(null);
+                    stopVoice();
                     if (sr != null) sr.cancel();
                     myBeep();
                 }
