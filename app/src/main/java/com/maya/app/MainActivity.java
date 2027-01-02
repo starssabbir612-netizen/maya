@@ -321,11 +321,11 @@ void muteMusic(boolean m) {
         if (sr == null) {
             sr = SpeechRecognizer.createSpeechRecognizer(this);
             sr.setRecognitionListener(new RecognitionListener() {
-                public void onReadyForSpeech(Bundle b) {}
+                public void onReadyForSpeech(Bundle b) { hh.postDelayed(new Runnable() { public void run() { muteMusic(false); } }, 250); }
                 public void onBeginningOfSpeech() {}
                 public void onRmsChanged(float v) {}
                 public void onBufferReceived(byte[] b) {}
-                public void onReadyForSpeech(Bundle b) { hh.postDelayed(new Runnable() { public void run() { muteMusic(false); } }, 250); }
+                public void onEndOfSpeech() {}
                 public void onPartialResults(Bundle b) {}
                 public void onEvent(int t, Bundle b) {}
                 public void onError(int e) {
