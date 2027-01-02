@@ -110,39 +110,48 @@ public class MainActivity extends Activity {
     new Thread(new Runnable() {
         public void run() {
             try {
-                URL u = new URL("https://api.elevenlabs.io/v1/text-to-speech/" + Keys.ELEVEN_VOICE + "?output_format=mp3_44100_128");
+                URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + Keys.GEMINI);
                 HttpURLConnection c = (HttpURLConnection) u.openConnection();
                 c.setRequestMethod("POST");
-                c.setRequestProperty("xi-api-key", Keys.ELEVEN_KEY);
                 c.setRequestProperty("Content-Type", "application/json");
-                c.setRequestProperty("Accept", "audio/mpeg");
                 c.setDoOutput(true);
-                JSONObject body = new JSONObject().put("text", text).put("model_id", "eleven_multilingual_v2");
+                JSONObject voice = new JSONObject().put("prebuiltVoiceConfig", new JSONObject().put("voiceName", "Kore"));
+                JSONObject speech = new JSONObject().put("voiceConfig", voice).put("languageCode", "bn-IN");
+                JSONObject gen = new JSONObject().put("responseModalities", new JSONArray().put("AUDIO")).put("speechConfig", speech);
+                JSONObject part = new JSONObject().put("text", text);
+                JSONObject body = new JSONObject()
+                        .put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))))
+                        .put("generationConfig", gen);
                 OutputStream os = c.getOutputStream();
                 os.write(body.toString().getBytes("UTF-8"));
                 os.close();
-                if (c.getResponseCode() >= 400) throw new Exception("eleven " + c.getResponseCode());
-                final File f = new File(getCacheDir(), "maya.mp3");
-                InputStream is = c.getInputStream();
-                FileOutputStream fo = new FileOutputStream(f);
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = is.read(buf)) > 0) fo.write(buf, 0, n);
-                fo.close();
-                is.close();
+                int code = c.getResponseCode();
+                if (code >= 400) throw new Exception("gemini tts " + code);
+                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                String b64 = new JSONObject(sb.toString()).getJSONArray("candidates").getJSONObject(0)
+                        .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
+                        .getJSONObject("inlineData").getString("data");
+                final byte[] pcm = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
                 hh.post(new Runnable() {
                     public void run() {
                         try {
-                            final android.media.MediaPlayer mp = new android.media.MediaPlayer();
-                            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                                    .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
-                            mp.setDataSource(f.getAbsolutePath());
-                            mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
-                                public void onCompletion(android.media.MediaPlayer m) { m.release(); }
-                            });
-                            mp.prepare();
-                            mp.start();
+                            int rate = 24000;
+                            android.media.AudioTrack at = new android.media.AudioTrack.Builder()
+                                    .setAudioAttributes(new android.media.AudioAttributes.Builder()
+                                            .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                                    .setAudioFormat(new android.media.AudioFormat.Builder()
+                                            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                            .setSampleRate(rate)
+                                            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                                    .setBufferSizeInBytes(pcm.length)
+                                    .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                                    .build();
+                            at.write(pcm, 0, pcm.length);
+                            at.play();
                         } catch (Exception e) {
                             Toast.makeText(MainActivity.this, "Play error", Toast.LENGTH_SHORT).show();
                         }
