@@ -8,6 +8,7 @@ import javax.net.ssl.*;
 class EdgeTts {
     static final String TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
     static final String VOICE = "bn-BD-NabanitaNeural";
+    static final String HOST = "api.msedgeservices.com";
 
     static String sha256Hex(String s) throws Exception {
         byte[] h = MessageDigest.getInstance("SHA-256").digest(s.getBytes("US-ASCII"));
@@ -54,11 +55,11 @@ class EdgeTts {
         t *= 10000000L;
         String gec = sha256Hex(t + TOKEN);
         String conn = UUID.randomUUID().toString().replace("-", "");
-        String muid = UUID.randomUUID().toString().replace("-", "").toUpperCase();
-        String path = "/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=" + TOKEN
-                + "&ConnectionId=" + conn + "&Sec-MS-GEC=" + gec
-                + "&Sec-MS-GEC-Version=1-143.0.3650.75";
-        SSLSocket s = (SSLSocket) SSLSocketFactory.getDefault().createSocket("speech.platform.bing.com", 443);
+        String path = "/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=" + TOKEN
+                + "&Sec-MS-GEC=" + gec
+                + "&Sec-MS-GEC-Version=1-143.0.3650.75"
+                + "&ConnectionId=" + conn;
+        SSLSocket s = (SSLSocket) SSLSocketFactory.getDefault().createSocket(HOST, 443);
         s.setSoTimeout(15000);
         try {
             OutputStream out = s.getOutputStream();
@@ -67,13 +68,10 @@ class EdgeTts {
             new Random().nextBytes(kb);
             String key = android.util.Base64.encodeToString(kb, android.util.Base64.NO_WRAP);
             String req = "GET " + path + " HTTP/1.1\r\n"
-                    + "Host: speech.platform.bing.com\r\n"
+                    + "Host: " + HOST + "\r\n"
                     + "Upgrade: websocket\r\nConnection: Upgrade\r\n"
                     + "Sec-WebSocket-Key: " + key + "\r\nSec-WebSocket-Version: 13\r\n"
                     + "Origin: chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold\r\n"
-                    + "Pragma: no-cache\r\nCache-Control: no-cache\r\n"
-                    + "Accept-Encoding: identity\r\n"
-                    + "Cookie: muid=" + muid + ";\r\n"
                     + "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0\r\n\r\n";
             out.write(req.getBytes("US-ASCII"));
             out.flush();
