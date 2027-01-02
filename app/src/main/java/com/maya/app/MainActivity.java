@@ -282,7 +282,7 @@ public class MainActivity extends Activity {
                     public void run() {
                         if (my != turn) return;
                         Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
-                        speakEleven(reply);
+                        speakNabanita(reply, my);
                     }
                 });
             }
