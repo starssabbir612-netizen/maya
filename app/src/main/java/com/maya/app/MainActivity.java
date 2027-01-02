@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection c = (HttpURLConnection) u.openConnection();
                     c.setRequestMethod("POST");
                     c.setRequestProperty("Content-Type", "application/json");
-                    c.setDoOutput(true);
+                    JSONObject part = new JSONObject().put("text", "তুমি মায়া। বাংলায় ছোট করে মিষ্টি করে উত্তর দাও। হাসি, ইমোজি বা মুখভঙ্গির কোনো বর্ণনা লিখবে না, শুধু কথা বলবে। " + text);
                     JSONObject part = new JSONObject().put("text", "তুমি মায়া, বাংলায় ছোট করে মিষ্টি করে উত্তর দাও। " + text);
                     JSONObject body = new JSONObject().put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))));
                     OutputStream os = c.getOutputStream();
