@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     }
 
     void myBeep() {
+        if (true) return;
         try {
             final android.media.ToneGenerator tg = new android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 80);
             tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 150);
