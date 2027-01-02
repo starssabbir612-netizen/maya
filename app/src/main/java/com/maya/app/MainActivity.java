@@ -321,7 +321,7 @@ void muteMusic(boolean m) {
         if (sr == null) {
             sr = SpeechRecognizer.createSpeechRecognizer(this);
             sr.setRecognitionListener(new RecognitionListener() {
-                public void onReadyForSpeech(Bundle b) { hh.postDelayed(new Runnable() { public void run() { muteMusic(false); } }, 250); }
+                public void onReadyForSpeech(Bundle b) { hh.postDelayed(new Runnable() { public void run() { muteMusic(false); } }, 1000); }
                 public void onBeginningOfSpeech() {}
                 public void onRmsChanged(float v) {}
                 public void onBufferReceived(byte[] b) {}
