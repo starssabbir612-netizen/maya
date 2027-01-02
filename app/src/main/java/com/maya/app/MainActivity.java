@@ -232,7 +232,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     hh.post(new Runnable() {
                         public void run() {
-                            if (my == turn) phoneVoice(text, my);
+                            Toast.makeText(MainActivity.this, "Nabanita: " + e, Toast.LENGTH_LONG).show(); if (my == turn) phoneVoice(text, my);
                         }
                     });
                 }
@@ -242,7 +242,7 @@ public class MainActivity extends Activity {
 
     void phoneVoice(String text, int my) {
         Bundle tb = new Bundle();
-        tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL);
+        tb.putInt("streamType", android.media.AudioManager.STREAM_MUSIC);
         int ok = tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
         if (ok != android.speech.tts.TextToSpeech.SUCCESS) resume();
     }
