@@ -106,6 +106,62 @@ public class MainActivity extends Activity {
         }, ms);
     }
 
+    void speakEleven(final String text) {
+    new Thread(new Runnable() {
+        public void run() {
+            try {
+                URL u = new URL("https://api.elevenlabs.io/v1/text-to-speech/" + Keys.ELEVEN_VOICE + "?output_format=mp3_44100_128");
+                HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                c.setRequestMethod("POST");
+                c.setRequestProperty("xi-api-key", Keys.ELEVEN_KEY);
+                c.setRequestProperty("Content-Type", "application/json");
+                c.setRequestProperty("Accept", "audio/mpeg");
+                c.setDoOutput(true);
+                JSONObject body = new JSONObject().put("text", text).put("model_id", "eleven_multilingual_v2");
+                OutputStream os = c.getOutputStream();
+                os.write(body.toString().getBytes("UTF-8"));
+                os.close();
+                if (c.getResponseCode() >= 400) throw new Exception("eleven " + c.getResponseCode());
+                final File f = new File(getCacheDir(), "maya.mp3");
+                InputStream is = c.getInputStream();
+                FileOutputStream fo = new FileOutputStream(f);
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) > 0) fo.write(buf, 0, n);
+                fo.close();
+                is.close();
+                hh.post(new Runnable() {
+                    public void run() {
+                        try {
+                            final android.media.MediaPlayer mp = new android.media.MediaPlayer();
+                            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                                    .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                            mp.setDataSource(f.getAbsolutePath());
+                            mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+                                public void onCompletion(android.media.MediaPlayer m) { m.release(); }
+                            });
+                            mp.prepare();
+                            mp.start();
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this, "Play error", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            } catch (final Exception e) {
+                hh.post(new Runnable() {
+                    public void run() {
+                        Toast.makeText(MainActivity.this, "Voice error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Bundle tb = new Bundle();
+                        tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL);
+                        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
+                    }
+                });
+            }
+        }
+    }).start();
+    }
+    
     void askGemini(final String text) {
         new Thread(new Runnable() {
             public void run() {
@@ -139,7 +195,7 @@ public class MainActivity extends Activity {
                 hh.post(new Runnable() {
                     public void run() {
                         Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
-                        Bundle tb = new Bundle(); tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL); tts.speak(reply, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
+                        speakEleven(reply);
                     }
                 });
             }
