@@ -54,9 +54,10 @@ class EdgeTts {
         t *= 10000000L;
         String gec = sha256Hex(t + TOKEN);
         String conn = UUID.randomUUID().toString().replace("-", "");
+        String muid = UUID.randomUUID().toString().replace("-", "").toUpperCase();
         String path = "/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=" + TOKEN
                 + "&ConnectionId=" + conn + "&Sec-MS-GEC=" + gec
-                + "&Sec-MS-GEC-Version=1-130.0.2849.68";
+                + "&Sec-MS-GEC-Version=1-143.0.3650.75";
         SSLSocket s = (SSLSocket) SSLSocketFactory.getDefault().createSocket("speech.platform.bing.com", 443);
         s.setSoTimeout(15000);
         try {
@@ -70,7 +71,10 @@ class EdgeTts {
                     + "Upgrade: websocket\r\nConnection: Upgrade\r\n"
                     + "Sec-WebSocket-Key: " + key + "\r\nSec-WebSocket-Version: 13\r\n"
                     + "Origin: chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold\r\n"
-                    + "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0\r\n\r\n";
+                    + "Pragma: no-cache\r\nCache-Control: no-cache\r\n"
+                    + "Accept-Encoding: identity\r\n"
+                    + "Cookie: muid=" + muid + ";\r\n"
+                    + "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0\r\n\r\n";
             out.write(req.getBytes("US-ASCII"));
             out.flush();
             StringBuilder hd = new StringBuilder();
