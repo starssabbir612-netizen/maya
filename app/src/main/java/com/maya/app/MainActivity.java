@@ -139,6 +139,7 @@ public class MainActivity extends Activity {
                 hh.post(new Runnable() {
                     public void run() {
                         Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
+                        Bundle tb = new Bundle(); tb.putInt("streamType", android.media.AudioManager.STREAM_VOICE_CALL); tts.speak(reply, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
                     }
                 });
             }
@@ -203,6 +204,7 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d = getResources().getDisplayMetrics().density;
+        tts = new android.speech.tts.TextToSpeech(this, new android.speech.tts.TextToSpeech.OnInitListener() { public void onInit(int s) { if (s == 0) tts.setLanguage(new java.util.Locale("bn", "BD")); } });
         int pink = Color.parseColor("#FF6FC0");
 
         FrameLayout root = new FrameLayout(this);
