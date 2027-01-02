@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     int turn = 0;
 
     void stopVoice() {
+        muteMusic(false);
         turn++;
         hh.removeCallbacksAndMessages(null);
         if (player != null) { player.release(); player = null; }
@@ -201,7 +202,18 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    final byte[] mp3 = EdgeTts.synth(text);
+                    byte[] tmp = null;
+                    Exception last = null;
+                    for (int k = 0; k < 3 && tmp == null; k++) {
+                        try {
+                            tmp = EdgeTts.synth(text);
+                        } catch (Exception ex) {
+                            last = ex;
+                            try { Thread.sleep(400); } catch (Exception ig) {}
+                        }
+                    }
+                    if (tmp == null) throw last;
+                    final byte[] mp3 = tmp;
                     hh.post(new Runnable() {
                         public void run() {
                             if (my != turn) return;
@@ -246,7 +258,11 @@ public class MainActivity extends Activity {
         int ok = tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, tb, "maya");
         if (ok != android.speech.tts.TextToSpeech.SUCCESS) resume();
     }
-
+boolean isHeavy(String t) {
+        String[] k = {"কেন", "কীভাবে", "কিভাবে", "ব্যাখ্যা", "বুঝিয়ে", "বুঝাও", "পার্থক্য", "মানে কী", "ইতিহাস", "বিজ্ঞান", "কারণ"};
+        for (String w : k) if (t.contains(w)) return true;
+        return t.split("\\s+").length >= 14;
+}
     void askGemini(final String text) {
         final int my = turn;
         new Thread(new Runnable() {
@@ -282,13 +298,19 @@ public class MainActivity extends Activity {
                     public void run() {
                         if (my != turn) return;
                         Toast.makeText(MainActivity.this, reply, Toast.LENGTH_LONG).show();
-                        speakNabanita(reply, my);
+                        if (isHeavy(text)) speakEleven(reply); else speakNabanita(reply, my);
                     }
                 });
             }
         }).start();
     }
-
+void muteMusic(boolean m) {
+        try {
+            ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).adjustStreamVolume(
+                android.media.AudioManager.STREAM_MUSIC,
+                m ? android.media.AudioManager.ADJUST_MUTE : android.media.AudioManager.ADJUST_UNMUTE, 0);
+        } catch (Exception ignored) {}
+}
     void startListening() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -303,7 +325,7 @@ public class MainActivity extends Activity {
                 public void onBeginningOfSpeech() {}
                 public void onRmsChanged(float v) {}
                 public void onBufferReceived(byte[] b) {}
-                public void onEndOfSpeech() {}
+                public void onReadyForSpeech(Bundle b) { hh.postDelayed(new Runnable() { public void run() { muteMusic(false); } }, 250); }
                 public void onPartialResults(Bundle b) {}
                 public void onEvent(int t, Bundle b) {}
                 public void onError(int e) {
@@ -331,6 +353,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
+        muteMusic(true);
         sr.startListening(i);
     }
 
