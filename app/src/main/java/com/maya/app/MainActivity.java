@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     SpeechRecognizer sr;
     boolean talking = false;
     final Handler hh = new Handler();
+    android.speech.tts.TextToSpeech tts;
     final ArrayList<ObjectAnimator> anims = new ArrayList<ObjectAnimator>();
 
     int dp(float v) { return (int) (v * d); }
